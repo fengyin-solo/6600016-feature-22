@@ -24,14 +24,21 @@
           </button>
         </div>
         <div class="bg-gray-900 rounded-xl p-4">
-          <h3 class="text-amber-300 font-bold mb-2">莫尔斯码输出</h3>
-          <div class="w-full h-32 bg-gray-800 rounded p-3 overflow-y-auto text-green-400 font-mono text-lg">
-            {{ store.morseOutput || '编码结果...' }}
-          </div>
-          <button @click="store.decode()" class="mt-2 bg-green-600 px-4 py-2 rounded hover:bg-green-500">
-            反向解码
+          <h3 class="text-amber-300 font-bold mb-2">莫尔斯码输入/输出</h3>
+          <textarea v-model="store.morseInput" @input="store.autoDecode()"
+            class="w-full h-32 bg-gray-800 rounded p-3 text-green-400 font-mono text-lg resize-none"
+            :class="store.decodeError ? 'border-2 border-red-500' : ''"
+            placeholder="输入莫尔斯码 (. - / 和空格)..."></textarea>
+          <p v-if="store.decodeError" class="mt-1 text-red-400 text-sm">
+            ⚠ {{ store.decodeError }}
+          </p>
+          <p class="mt-1 text-gray-400 text-sm">
+            解码结果: <span class="text-green-400 font-medium">{{ store.decodedText || '-' }}</span>
+          </p>
+          <button @click="store.playMorse(store.morseInput)" :disabled="store.isPlaying || store.decodeError"
+            class="mt-2 bg-amber-500 text-black px-4 py-2 rounded hover:bg-amber-400 disabled:opacity-50">
+            {{ store.isPlaying ? '播放中...' : '▶ 播放音频' }}
           </button>
-          <p class="mt-1 text-gray-400 text-sm">解码: {{ store.decodedText }}</p>
         </div>
       </div>
       <WaveformDisplay />

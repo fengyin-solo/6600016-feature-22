@@ -6,7 +6,9 @@ import type { TrainMode, HistoryEntry } from '../types'
 export const useMorseStore = defineStore('morse', () => {
   const inputText = ref('')
   const morseOutput = ref('')
+  const morseInput = ref('')
   const decodedText = ref('')
+  const decodeError = ref('')
   const wpm = ref(15)
   const frequency = ref(700)
   const volume = ref(0.6)
@@ -60,12 +62,37 @@ export const useMorseStore = defineStore('morse', () => {
     return new Promise(r => setTimeout(r, ms))
   }
 
+  function validateMorse(morse: string): string {
+    const invalidChars = morse.match(/[^.\-\/ ]/g)
+    if (invalidChars) {
+      return `非法字符: ${[...new Set(invalidChars)].join(', ')}。仅允许 . - / 和空格`
+    }
+    const tokens = morse.split(' ').filter(t => t !== '')
+    for (const token of tokens) {
+      if (token !== '/' && !REVERSE_TABLE[token]) {
+        return `无效的莫尔斯码: "${token}"`
+      }
+    }
+    return ''
+  }
+
   function encode() {
     morseOutput.value = textToMorse(inputText.value)
+    morseInput.value = morseOutput.value
+  }
+
+  function autoDecode() {
+    const error = validateMorse(morseInput.value)
+    decodeError.value = error
+    if (error) {
+      decodedText.value = ''
+    } else {
+      decodedText.value = morseToText(morseInput.value)
+    }
   }
 
   function decode() {
-    decodedText.value = morseToText(inputText.value)
+    autoDecode()
   }
 
   function generateQuiz() {
@@ -91,9 +118,9 @@ export const useMorseStore = defineStore('morse', () => {
   }
 
   return {
-    inputText, morseOutput, decodedText, wpm, frequency, volume,
+    inputText, morseOutput, morseInput, decodedText, decodeError, wpm, frequency, volume,
     trainMode, history, quizChar, userAnswer, score, isPlaying,
-    dotDuration, encode, decode, playMorse, playTone,
+    dotDuration, encode, decode, autoDecode, validateMorse, playMorse, playTone,
     generateQuiz, checkAnswer, resetScore
   }
 })
